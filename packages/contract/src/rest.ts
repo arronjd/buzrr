@@ -251,11 +251,20 @@ export const gameSettingsSchema = z.object({
   ]),
   /** Players may send emoji reactions on result and leaderboard screens. */
   reactions: z.boolean(),
+  /** Advance automatically after showing the correct answer. */
+  autoAdvance: z.boolean(),
+  /** Time in seconds spent showing the answer before advancing. */
+  revealTimeSec: z.number().int().min(3).max(30),
+  /** 0 uses the saved duration on each question. */
+  answerTimeSec: z.number().int().min(0).max(75),
 });
 
 export const DEFAULT_GAME_SETTINGS: GameSettings = {
   readTimeSec: 0,
   reactions: false,
+  autoAdvance: false,
+  revealTimeSec: 5,
+  answerTimeSec: 0,
 };
 
 export type GameSettings = z.infer<typeof gameSettingsSchema>;

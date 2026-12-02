@@ -303,6 +303,9 @@ export class GameEngineService
       hostId: string;
       readTimeMs: number;
       reactions: boolean;
+      autoAdvance: boolean;
+      revealTimeMs: number;
+      answerTimeSec: number;
     },
   ): Promise<void> {
     await this.store.initMeta(gameCode, {
@@ -311,7 +314,9 @@ export class GameEngineService
       quizTitle: "",
       hostId: init.hostId,
       mode: "classic",
-      pacing: "host",
+      pacing: init.autoAdvance ? "auto" : "host",
+      revealTimeMs: init.revealTimeMs,
+      answerTimeSec: init.answerTimeSec,
       phase: "lobby",
       rated: false,
       readTimeMs: init.readTimeMs,

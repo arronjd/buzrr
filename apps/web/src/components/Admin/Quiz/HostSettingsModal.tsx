@@ -51,6 +51,9 @@ export default function HostSettingsModal(props: {
     DEFAULT_READ_TIME_SEC as ReadTime,
   );
   const [reactions, setReactions] = useState(false);
+  const [autoAdvance, setAutoAdvance] = useState(false);
+  const [revealTimeSec, setRevealTimeSec] = useState(5);
+  const [answerTimeSec, setAnswerTimeSec] = useState(0);
   const hint = FLOWS.find((f) => f.value === flow)!.hint;
 
   return (
@@ -114,6 +117,35 @@ export default function HostSettingsModal(props: {
           />
         </section>
 
+        <section className={clsx("flex flex-col gap-4 rounded-[18px] p-4", subtleCardClass)}>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <span className={labelClass}>Automatic next question</span>
+              <p className={clsx("mt-1 text-sm", mutedText)}>
+                Reveal the answer, then advance automatically. The host can still advance manually.
+              </p>
+            </div>
+            <Switch checked={autoAdvance} onCheckedChange={setAutoAdvance} aria-label="Auto advance" />
+          </div>
+          {autoAdvance && (
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span>Show answer for</span>
+              <select value={revealTimeSec} onChange={(e) => setRevealTimeSec(Number(e.target.value))}
+                className="rounded-lg border border-lprimary/20 bg-transparent p-2">
+                {[3, 5, 7, 10, 15, 20, 30].map((sec) => <option key={sec} value={sec}>{sec} seconds</option>)}
+              </select>
+            </label>
+          )}
+          <label className="flex items-center justify-between gap-3 text-sm">
+            <span>Answer time this game</span>
+            <select value={answerTimeSec} onChange={(e) => setAnswerTimeSec(Number(e.target.value))}
+              className="rounded-lg border border-lprimary/20 bg-transparent p-2">
+              <option value={0}>Use each question's saved time</option>
+              {[10, 15, 20, 30, 45, 60, 75].map((sec) => <option key={sec} value={sec}>{sec} seconds</option>)}
+            </select>
+          </label>
+        </section>
+
         <div className="flex flex-col-reverse md:flex-row md:justify-end gap-2.5 pt-1">
           <button
             type="button"
@@ -133,6 +165,9 @@ export default function HostSettingsModal(props: {
               props.onStart({
                 readTimeSec: flow === "together" ? 0 : readTime,
                 reactions,
+                autoAdvance,
+                revealTimeSec,
+                answerTimeSec,
               })
             }
             className={primaryButtonClass}

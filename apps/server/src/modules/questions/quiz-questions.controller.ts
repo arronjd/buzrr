@@ -6,6 +6,8 @@ import {
   HttpStatus,
   Param,
   Post,
+  Patch,
+  BadRequestException,
   UploadedFile,
   UseInterceptors,
 } from "@nestjs/common";
@@ -23,6 +25,18 @@ export class QuizQuestionsController {
   @Get(":quizId/questions")
   list(@CurrentAccountUser() user: AuthUser, @Param("quizId") quizId: string) {
     return this.questions.findAllForQuiz(user, quizId);
+  }
+
+  @Patch(":quizId/questions/timing")
+  updateTiming(
+    @CurrentAccountUser() user: AuthUser,
+    @Param("quizId") quizId: string,
+    @Body() body: { seconds?: number },
+  ) {
+    if (!Number.isInteger(body?.seconds) || body.seconds! < 5 || body.seconds! > 75) {
+      throw new BadRequestException("Time must be an integer between 5 and 75 seconds");
+    }
+    return this.questions.updateQuizTiming(user, quizId, body.seconds!);
   }
 
   @Post(":quizId/questions")

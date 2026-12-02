@@ -51,6 +51,10 @@ export interface GameMeta {
    * its answer window opens. 0 (or absent) = options and answering at once.
    */
   readTimeMs?: number;
+  /** Classic: reveal delay; undefined retains the existing duel default. */
+  revealTimeMs?: number;
+  /** Classic: override saved question time; 0/undefined uses its timeOut. */
+  answerTimeSec?: number;
   /** Classic only: players may send emoji reactions during results. */
   reactions?: boolean;
   qIndex: number;

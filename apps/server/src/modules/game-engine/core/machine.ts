@@ -238,7 +238,10 @@ function openQuestion(
   // answer window opens. The window — and so the score's clock — starts when
   // it opens, so reading never costs points; one close timer is all it needs.
   const opensAt = now + (meta.readTimeMs ?? 0);
-  const deadline = opensAt + question.timeOut * 1000;
+  const durationSec = meta.mode === "classic" && (meta.answerTimeSec ?? 0) > 0
+    ? meta.answerTimeSec!
+    : question.timeOut;
+  const deadline = opensAt + durationSec * 1000;
   // Answers are taken until the grace runs out; the reveal waits for it.
   const closeAt = deadline + ANSWER_GRACE_MS;
 

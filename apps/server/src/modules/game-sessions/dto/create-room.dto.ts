@@ -1,5 +1,5 @@
 import { READ_TIME_OPTIONS } from "@buzrr/contract";
-import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
+import { IsBoolean, IsIn, IsOptional, IsString, IsInt, Min, Max } from "class-validator";
 
 export class CreateRoomDto {
   @IsString()
@@ -14,4 +14,20 @@ export class CreateRoomDto {
   @IsOptional()
   @IsBoolean()
   reactions?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  autoAdvance?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(3)
+  @Max(30)
+  revealTimeSec?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(75)
+  answerTimeSec?: number;
 }

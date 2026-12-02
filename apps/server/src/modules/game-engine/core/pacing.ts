@@ -57,8 +57,16 @@ const STRATEGIES: Record<PacingMode, PacingStrategy> = {
  * what their mode always implied.
  */
 export function pacingFor(
-  meta: Pick<GameMeta, "mode" | "pacing">,
+  meta: Pick<GameMeta, "mode" | "pacing" | "revealTimeMs">,
 ): PacingStrategy {
   const mode = meta.pacing ?? (meta.mode === "duel" ? "auto" : "host");
+  if (meta.mode === "classic" && mode === "auto") {
+    return {
+      mode: "auto",
+      hostControlled: true,
+      endsOnFinal: false,
+      revealEndsAt: (now) => now + (meta.revealTimeMs ?? 5_000),
+    };
+  }
   return STRATEGIES[mode] ?? hostPaced;
 }

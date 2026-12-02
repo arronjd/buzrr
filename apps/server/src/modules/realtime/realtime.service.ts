@@ -3,10 +3,19 @@ import { JwtService } from "@nestjs/jwt";
 import { PrismaService } from "../../prisma/prisma.service";
 
 /** The host's session settings, as the live game keeps them in meta. */
-function settingsOf(game: { readTimeSec: number; reactionsEnabled: boolean }) {
+function settingsOf(game: {
+  readTimeSec: number;
+  reactionsEnabled: boolean;
+  autoAdvance: boolean;
+  revealTimeSec: number;
+  answerTimeSec: number;
+}) {
   return {
     readTimeMs: game.readTimeSec * 1000,
     reactions: game.reactionsEnabled,
+    autoAdvance: game.autoAdvance,
+    revealTimeMs: game.revealTimeSec * 1000,
+    answerTimeSec: game.answerTimeSec,
   };
 }
 

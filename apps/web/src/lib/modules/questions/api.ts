@@ -38,8 +38,14 @@ export async function deleteQuestion(
   await client.delete(`/questions/${questionId}`);
 }
 
+export async function updateQuizTiming(client: AxiosInstance, quizId: string, seconds: number) {
+  const { data } = await client.patch<{ updated: number }>(`/quizzes/${quizId}/questions/timing`, { seconds });
+  return data;
+}
+
 export const questionsApi = {
   list: (quizId: string) => listQuestions(getAuthApiClient(), quizId),
+  updateTiming: (quizId: string, seconds: number) => updateQuizTiming(getAuthApiClient(), quizId, seconds),
   upsertMultipart: (quizId: string, formData: FormData) =>
     upsertQuestionMultipart(getAuthApiClient(), quizId, formData),
   reorder: (body: Parameters<typeof reorderQuestions>[1]) =>

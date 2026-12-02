@@ -56,3 +56,12 @@ export function useDeleteQuestionMutation(quizId: string) {
     },
   });
 }
+
+/** Bulk edit saved question durations without touching answers. */
+export function useUpdateQuizTimingMutation(quizId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (seconds: number) => questionsApi.updateTiming(quizId, seconds),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.questions(quizId) }),
+  });
+}

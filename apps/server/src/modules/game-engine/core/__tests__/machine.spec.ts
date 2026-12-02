@@ -492,3 +492,34 @@ describe("pacingFor", () => {
     expect(pacingFor({ mode: "classic", pacing: "auto" }).mode).toBe("auto");
   });
 });
+
+describe("hosted auto-advance and timing overrides", () => {
+  it("automatically advances classic games but lets the host advance manually", () => {
+    const metaAuto = meta({ pacing: "auto", revealTimeMs: 5_000, phase: "reveal", qCount: 2 });
+    const s = state({ meta: metaAuto });
+    const automatic = step(s, { type: "deadline" }, T0);
+    expect(automatic.state.meta.qIndex).toBe(1);
+    const manual = step(s, { type: "host-next" }, T0);
+    expect(manual.state.meta.qIndex).toBe(1);
+    expect(pacingFor(metaAuto).endsOnFinal).toBe(false);
+  });
+
+  it("uses a per-session answer duration instead of the stored question time", () => {
+    const s = state({ meta: meta({ phase: "starting", qCount: 2, answerTimeSec: 30 }) });
+    const result = step(s, { type: "deadline" }, T0);
+    expect(result.state.meta.qDeadline).toBe(T0 + 30_000);
+  });
+
+  it("keeps saved question duration when no session override is set", () => {
+    const s = state({ meta: meta({ phase: "starting", qCount: 2, answerTimeSec: 0 }) });
+    expect(step(s, { type: "deadline" }, T0).state.meta.qDeadline).toBe(T0 + 10_000);
+  });
+
+  it("retains the final hosted leaderboard instead of ending the room", () => {
+    const s = state({ meta: meta({ pacing: "auto", phase: "reveal", qIndex: 1, qCount: 2 }) });
+    const result = step(s, { type: "deadline" }, T0);
+    expect(result.state.meta.phase).toBe("final");
+    expect(kinds(result.effects)).not.toContain("end-game");
+    expect(kinds(result.effects)).toContain("save-result");
+  });
+});

@@ -35,6 +35,8 @@ const NUMERIC_META = new Set([
   "botAnswerAt",
   "pausedAt",
   "readTimeMs",
+  "revealTimeMs",
+  "answerTimeSec",
 ]);
 const BOOLEAN_META = new Set(["hostConnected", "rated", "reactions"]);
 

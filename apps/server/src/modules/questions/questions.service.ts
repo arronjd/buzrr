@@ -186,6 +186,16 @@ export class QuestionsService {
     ]);
   }
 
+  /** Update only saved timers; do not rewrite answers or moderation status. */
+  async updateQuizTiming(user: AuthUser, quizId: string, seconds: number) {
+    await this.assertQuizOwned(quizId, user.userId);
+    const result = await this.prisma.db.question.updateMany({
+      where: { quizId },
+      data: { timeOut: seconds },
+    });
+    return { updated: result.count };
+  }
+
   async upsertFromMultipart(
     user: AuthUser,
     quizId: string,

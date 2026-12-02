@@ -250,6 +250,9 @@ model GameSession {
   readTimeSec      Int      @default(0)
   /// Players may send emoji reactions on result and leaderboard screens.
   reactionsEnabled Boolean  @default(false)
+  autoAdvance     Boolean  @default(false)
+  revealTimeSec   Int      @default(5)
+  answerTimeSec   Int      @default(0)
   createdAt        DateTime @default(now())
   creator          User     @relation(fields: [creatorId], references: [id], onDelete: Cascade)
   quiz             Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)

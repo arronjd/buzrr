@@ -23,6 +23,7 @@ import {
   useDeleteQuestionMutation,
   useQuestionsQuery,
   useReorderQuestionsMutation,
+  useUpdateQuizTimingMutation,
 } from "@/lib/modules/questions/hooks";
 
 type QuestionRow = QuestionWithOptions;
@@ -32,6 +33,8 @@ export default function AllQues(props: { quizId: string }) {
   const { data, isPending, isError } = useQuestionsQuery(props.quizId);
   const reorderMutation = useReorderQuestionsMutation(props.quizId);
   const deleteMutation = useDeleteQuestionMutation(props.quizId);
+  const timingMutation = useUpdateQuizTimingMutation(props.quizId);
+  const [bulkTime, setBulkTime] = useState(20);
 
   const questions = useMemo(() => {
     const list = (data?.questions ?? []) as QuestionRow[];
@@ -146,6 +149,26 @@ export default function AllQues(props: { quizId: string }) {
 
   return (
     <>
+      {questions.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-lprimary/15 p-3">
+          <label htmlFor="bulk-question-time" className="text-sm font-semibold">Set time for all questions</label>
+          <select id="bulk-question-time" value={bulkTime} onChange={(e) => setBulkTime(Number(e.target.value))}
+            className="rounded-lg border border-lprimary/20 bg-transparent p-2">
+            {[10, 15, 20, 30, 45, 60, 75].map((sec) => <option key={sec} value={sec}>{sec} seconds</option>)}
+          </select>
+          <button type="button" disabled={timingMutation.isPending}
+            className="rounded-lg bg-lprimary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            onClick={() => {
+              if (!window.confirm(`Change the saved timer on all ${questions.length} questions to ${bulkTime} seconds?`)) return;
+              timingMutation.mutate(bulkTime, {
+                onSuccess: (result) => toast.success(`Updated ${result.updated} question timers`),
+                onError: (err) => toast.error(getApiErrorMessage(err)),
+              });
+            }}>
+            {timingMutation.isPending ? "Updating…" : "Apply to all"}
+          </button>
+        </div>
+      )}
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="drop">
           {(provided) => (

@@ -98,6 +98,9 @@ export class GameSessionsService {
             creatorId: user.userId,
             readTimeSec: dto.readTimeSec ?? DEFAULT_GAME_SETTINGS.readTimeSec,
             reactionsEnabled: dto.reactions ?? DEFAULT_GAME_SETTINGS.reactions,
+            autoAdvance: dto.autoAdvance ?? DEFAULT_GAME_SETTINGS.autoAdvance,
+            revealTimeSec: dto.revealTimeSec ?? DEFAULT_GAME_SETTINGS.revealTimeSec,
+            answerTimeSec: dto.answerTimeSec ?? DEFAULT_GAME_SETTINGS.answerTimeSec,
           },
         });
         return { id: room.id };
